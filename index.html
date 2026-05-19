@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deploy Flutter to App Store — Complete Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0d12;
+    --bg2: #0f1319;
+    --bg3: #151a23;
+    --bg4: #1c232f;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8ecf0;
+    --text2: #8a94a6;
+    --text3: #5a6478;
+    --accent: #4f9eff;
+    --accent2: #3d7dd4;
+    --accent-glow: rgba(79,158,255,0.15);
+    --accent-glow2: rgba(79,158,255,0.06);
+    --green: #34d399;
+    --green-bg: rgba(52,211,153,0.08);
+    --amber: #fbbf24;
+    --amber-bg: rgba(251,191,36,0.08);
+    --red: #f87171;
+    --red-bg: rgba(248,113,113,0.08);
+    --sans: 'Outfit', sans-serif;
+    --serif: 'DM Serif Display', serif;
+    --mono: 'DM Mono', monospace;
+    --nav-w: 260px;
+    --transition: 0.2s ease;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 400;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+
+  /* ── Layout ── */
+  .layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: var(--nav-w);
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    padding-bottom: 2rem;
+  }
+
+  .sidebar-logo {
+    padding: 1.5rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .logo-text { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .logo-sub { font-size: 11px; color: var(--text3); font-weight: 400; }
+
+  .sidebar-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 1.25rem 1.5rem 0.5rem;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 1.5rem;
+    text-decoration: none;
+    font-size: 13px;
+    color: var(--text2);
+    border-left: 2px solid transparent;
+    transition: all var(--transition);
+    position: relative;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-item.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: var(--accent-glow2);
+  }
+  .nav-num {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1px solid var(--border2);
+    font-size: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-family: var(--mono);
+    color: var(--text3);
+    transition: all var(--transition);
+  }
+  .nav-item.active .nav-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  /* ── Main content ── */
+  .main {
+    margin-left: var(--nav-w);
+    flex: 1;
+    max-width: calc(100% - var(--nav-w));
+  }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative;
+    padding: 5rem 4rem 4rem;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(79,158,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -50px; left: 20%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(52,211,153,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,158,255,0.25);
+    border-radius: 999px;
+    padding: 5px 14px 5px 8px;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    animation: fadeSlideUp 0.5s ease both;
+  }
+  .hero-eyebrow-dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+    animation: fadeSlideUp 0.5s 0.1s ease both;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-desc {
+    font-size: 17px;
+    color: var(--text2);
+    max-width: 540px;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    font-weight: 300;
+    animation: fadeSlideUp 0.5s 0.2s ease both;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 2rem;
+    animation: fadeSlideUp 0.5s 0.3s ease both;
+  }
+  .meta-item { font-size: 13px; color: var(--text3); display: flex; align-items: center; gap: 6px; }
+  .meta-item strong { color: var(--text2); font-weight: 500; }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Progress bar ── */
+  .progress-bar-wrap {
+    padding: 1rem 4rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .progress-label { font-size: 12px; color: var(--text3); white-space: nowrap; }
+  .progress-track {
+    flex: 1;
+    height: 3px;
+    background: var(--bg4);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  .progress-pct { font-size: 12px; color: var(--accent); font-family: var(--mono); min-width: 36px; }
+
+  /* ── Content area ── */
+  .content {
+    max-width: 760px;
+    padding: 0 4rem 6rem;
+  }
+
+  /* ── Section ── */
+  .section {
+    padding: 4rem 0 0;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .section.visible { opacity: 1; transform: translateY(0); }
+
+  .section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+  .section-tag-line {
+    height: 1px;
+    width: 24px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  .section h2 {
+    font-family: var(--serif);
+    font-size: 2rem;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+  .section-subtitle {
+    font-size: 15px;
+    color: var(--text2);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+
+  /* ── Steps ── */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+
+  .step {
+    display: flex;
+    gap: 1.5rem;
+    position: relative;
+  }
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 42px;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--border2), transparent);
+  }
+
+  .step-left { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .step-circle {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border2);
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text3);
+    flex-shrink: 0;
+    transition: all 0.25s ease;
+    position: relative;
+    z-index: 1;
+  }
+  .step:hover .step-circle {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-glow2);
+    box-shadow: 0 0 16px var(--accent-glow);
+  }
+
+  .step-body {
+    padding: 8px 0 2.5rem;
+    flex: 1;
+  }
+  .step-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+  .step-body p {
+    font-size: 14.5px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+  .step-body p strong { color: var(--text); font-weight: 500; }
+
+  /* ── Code blocks ── */
+  .code-wrap { position: relative; margin: 1rem 0; }
+  .code-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #a8c4e8;
+    line-height: 1.7;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .code-block .comment { color: var(--text3); }
+  .code-block .cmd { color: var(--green); }
+  .code-block .flag { color: var(--amber); }
+  .code-block .str { color: #f9a8d4; }
+  .copy-btn {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--text3);
+    font-size: 11px;
+    font-family: var(--sans);
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .copy-btn:hover { color: var(--text); border-color: var(--text3); }
+  .copy-btn.copied { color: var(--green); border-color: var(--green); }
+
+  /* ── Inline code ── */
+  code {
+    background: var(--bg4);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: #a8c4e8;
+  }
+
+  /* ── Callouts ── */
+  .callout {
+    display: flex;
+    gap: 12px;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 1rem 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    border: 1px solid;
+  }
+  .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .callout.info { background: var(--accent-glow2); border-color: rgba(79,158,255,0.2); color: #93c5fd; }
+  .callout.tip { background: var(--green-bg); border-color: rgba(52,211,153,0.2); color: #6ee7b7; }
+  .callout.warn { background: var(--amber-bg); border-color: rgba(251,191,36,0.2); color: #fcd34d; }
+  .callout.danger { background: var(--red-bg); border-color: rgba(248,113,113,0.2); color: #fca5a5; }
+  .callout strong { color: inherit; font-weight: 600; }
+
+  /* ── Sub-list ── */
+  .sub-list { margin: 0.75rem 0 0; display: flex; flex-direction: column; gap: 8px; padding-left: 0; }
+  .sub-item {
+    display: flex; gap: 10px;
+    font-size: 14px; color: var(--text2); line-height: 1.6;
+    padding: 8px 12px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: border-color var(--transition);
+    list-style: none;
+  }
+  .sub-item:hover { border-color: var(--border2); }
+  .sub-item-label { font-weight: 500; color: var(--text); min-width: 140px; flex-shrink: 0; }
+  .sub-item-desc { color: var(--text2); }
+
+  /* ── Upload options grid ── */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 1rem;
+  }
+  .option-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    transition: all var(--transition);
+    cursor: default;
+  }
+  .option-card:hover {
+    border-color: var(--border2);
+    background: var(--bg4);
+    transform: translateY(-2px);
+  }
+  .option-card-header {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; color: var(--text);
+    margin-bottom: 8px;
+  }
+  .option-icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,158,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .option-desc { font-size: 13px; color: var(--text2); line-height: 1.55; }
+
+  /* ── Section divider ── */
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 4rem 0 0;
+  }
+
+  /* ── Settings table ── */
+  .settings-table {
+    width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 13.5px;
+  }
+  .settings-table th {
+    text-align: left; padding: 8px 12px;
+    background: var(--bg4); border: 1px solid var(--border);
+    font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text3);
+  }
+  .settings-table td {
+    padding: 10px 12px; border: 1px solid var(--border);
+    color: var(--text2); vertical-align: top; line-height: 1.5;
+  }
+  .settings-table tr:hover td { background: var(--bg3); }
+  .settings-table td:first-child { font-weight: 500; color: var(--text); white-space: nowrap; }
+
+  /* ── Final CTA ── */
+  .final-section {
+    margin-top: 4rem;
+    background: linear-gradient(135deg, rgba(79,158,255,0.08), rgba(52,211,153,0.05));
+    border: 1px solid rgba(79,158,255,0.2);
+    border-radius: 16px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .final-section::before {
+    content: '🎉';
+    position: absolute;
+    font-size: 120px;
+    right: 1.5rem; top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.07;
+    pointer-events: none;
+  }
+  .final-section h3 {
+    font-family: var(--serif);
+    font-size: 1.75rem;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .final-section p { font-size: 14.5px; color: var(--text2); line-height: 1.7; max-width: 480px; }
+  .final-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1.25rem; }
+  .final-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 500;
+    padding: 5px 12px; border-radius: 999px;
+    border: 1px solid;
+  }
+  .final-tag.green { background: var(--green-bg); border-color: rgba(52,211,153,0.3); color: var(--green); }
+  .final-tag.blue { background: var(--accent-glow2); border-color: rgba(79,158,255,0.3); color: var(--accent); }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; max-width: 100%; }
+    .hero, .content { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .progress-bar-wrap { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .options-grid { grid-template-columns: 1fr; }
+    .sub-item-label { min-width: auto; }
+    .sub-item { flex-direction: column; gap: 2px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <nav class="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🍎</div>
+      <div>
+        <div class="logo-text">Flutter → App Store</div>
+        <div class="logo-sub">Deployment Guide</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section-label">Phases</div>
+
+    <a href="#s1" class="nav-item active"><span class="nav-num">1</span> Register Bundle ID</a>
+    <a href="#s2" class="nav-item"><span class="nav-num">2</span> App Store Connect</a>
+    <a href="#s3" class="nav-item"><span class="nav-num">3</span> Xcode Settings</a>
+    <a href="#s4" class="nav-item"><span class="nav-num">4</span> Icons & Launch Image</a>
+    <a href="#s5" class="nav-item"><span class="nav-num">5</span> Version Numbers</a>
+    <a href="#s6" class="nav-item"><span class="nav-num">6</span> Build & Upload</a>
+    <a href="#s7" class="nav-item"><span class="nav-num">7</span> TestFlight</a>
+    <a href="#s8" class="nav-item"><span class="nav-num">8</span> App Store Review</a>
+
+    <div class="sidebar-section-label">Resources</div>
+    <a href="https://appstoreconnect.apple.com" class="nav-item" target="_blank">App Store Connect ↗</a>
+    <a href="https://developer.apple.com/account" class="nav-item" target="_blank">Developer Account ↗</a>
+    <a href="https://docs.flutter.dev" class="nav-item" target="_blank">Flutter Docs ↗</a>
+
+    <div class="sidebar-footer">
+      Based on official Flutter documentation. Always verify with Apple guidelines.
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-eyebrow">
+        <div class="hero-eyebrow-dot"></div>
+        Complete Deployment Guide
+      </div>
+      <h1>Deploy your Flutter app<br>to the <em>App Store</em></h1>
+      <p class="hero-desc">Everything you need to go from a finished Flutter project to a live iOS app — step by step, with no steps skipped.</p>
+      <div class="hero-meta">
+        <div class="meta-item">📦 <strong>8 Phases</strong></div>
+        <div class="meta-item">⏱ <strong>~2 hours</strong> first time</div>
+        <div class="meta-item">🎯 <strong>Flutter 3+</strong> · iOS 13+</div>
+      </div>
+    </header>
+
+    <!-- Progress -->
+    <div class="progress-bar-wrap">
+      <span class="progress-label">Reading progress</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- Section 1 -->
+      <section class="section" id="s1">
+        <div class="section-tag"><div class="section-tag-line"></div> Phase 01</div>
+        <h2>Register a Bundle ID</h2>
+        <p class="section-subtitle">Every iOS app is tied to a unique identifier registered with Apple — your Bundle ID. This is the first thing to create.</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-left"><div class="step-circle">01</div></div>
+            <div class="step-body">
+              <div class="step-title">Open the App IDs page</div>
+              <p>Navigate to the <strong>App IDs</strong> section of your Apple Developer account at <a href="https://developer.apple.com/account" style="color:var(--accent);">developer.apple.com/account</a>.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">02</div></div>
+            <div class="step-body">
+              <div class="step-title">Create a new Bundle ID</div>
+              <p>Click <strong>+</strong> to start a new registration. Enter your app name, select <strong>Explicit App ID</strong>, and provide a reverse-domain identifier.</p>
+              <div class="code-wrap">
+                <div class="code-block"><span class="comment"># Example Bundle ID format</span>
+com.yourcompany.yourappname</div>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">03</div></div>
+            <div class="step-body">
+              <div class="step-title">Select app capabilities</div>
+              <p>Check any services your app uses — Push Notifications, Sign in with Apple, HealthKit, etc. These can be updated later if needed.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">04</div></div>
+            <div class="step-body">
+              <div class="step-title">Confirm and register</div>
+              <p>Review the details on the confirmation page, then click <strong>Register</strong>. Your Bundle ID is now active.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Section 2 -->
+      <section class="section" id="s2">
+        <div class="section-tag"><div class="section-tag-line"></div> Phase 02</div>
+        <h2>App Store Connect record</h2>
+        <p class="section-subtitle">Create your app's listing on App Store Connect before uploading any builds.</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-left"><div class="step-circle">01</div></div>
+            <div class="step-body">
+              <div class="step-title">Open App Store Connect</div>
+              <p>Go to <a href="https://appstoreconnect.apple.com" style="color:var(--accent);">appstoreconnect.apple.com</a> and click <strong>Apps</strong> on the landing page.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">02</div></div>
+            <div class="step-body">
+              <div class="step-title">Create a new app</div>
+              <p>Click <strong>+</strong> in the top-left corner and select <strong>New App</strong>. Fill in your app details. In the Platforms section, check <strong>iOS only</strong> — Flutter does not support tvOS.</p>
+              <div class="callout warn">
+                <span class="callout-icon">⚠️</span>
+                <span>Leave the <strong>tvOS</strong> checkbox unchecked — Flutter does not support it.</span>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">03</div></div>
+            <div class="step-body">
+              <div class="step-title">Link your Bundle ID</div>
+              <p>Navigate to <strong>App Information</strong> in the sidebar. Under General Information, select the Bundle ID you registered in Phase 01.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Section 3 -->
+      <section class="section" id="s3">
+        <div class="section-tag"><div class="section-tag-line"></div> Phase 03</div>
+        <h2>Xcode project settings</h2>
+        <p class="section-subtitle">Configure identity, signing, and deployment target before building for release.</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-left"><div class="step-circle">01</div></div>
+            <div class="step-body">
+              <div class="step-title">Open the Xcode workspace</div>
+              <p>Run this command from your Flutter project root to open the correct workspace (not the <code>.xcodeproj</code>):</p>
+              <div class="code-wrap">
+                <div class="code-block"><span class="cmd">open</span> ios/Runner.xcworkspace</div>
+                <button class="copy-btn" onclick="copyCode(this, 'open ios/Runner.xcworkspace')">Copy</button>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">02</div></div>
+            <div class="step-body">
+              <div class="step-title">Verify Identity settings</div>
+              <p>Select <strong>Runner target → General tab → Identity section</strong>. Confirm these two values:</p>
+              <ul class="sub-list">
+                <li class="sub-item"><span class="sub-item-label">Display Name</span><span class="sub-item-desc">The app name shown below the icon on the user's home screen.</span></li>
+                <li class="sub-item"><span class="sub-item-label">Bundle Identifier</span><span class="sub-item-desc">Must exactly match the App ID registered in Phase 01.</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">03</div></div>
+            <div class="step-body">
+              <div class="step-title">Configure signing</div>
+              <p>Under the <strong>Signing & Capabilities</strong> tab:</p>
+              <ul class="sub-list">
+                <li class="sub-item"><span class="sub-item-label">Automatically manage signing</span><span class="sub-item-desc">Leave enabled — Xcode handles provisioning profiles automatically for most apps.</span></li>
+                <li class="sub-item"><span class="sub-item-label">Team</span><span class="sub-item-desc">Select your registered Apple Developer account. Use <em>Add Account...</em> if it's missing.</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">04</div></div>
+            <div class="step-body">
+              <div class="step-title">Set iOS Deployment Target</div>
+              <p>Under <strong>Build Settings → Deployment</strong>, set the minimum supported iOS version.</p>
+              <div class="callout info">
+                <span class="callout-icon">ℹ️</span>
+                <span>Flutter supports <strong>iOS 13 and later</strong>. If your app or any plugin uses APIs introduced after iOS 13, raise this value to the highest required version.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Section 4 -->
+      <section class="section" id="s4">
+        <div class="section-tag"><div class="section-tag-line"></div> Phase 04</div>
+        <h2>Icons & launch image</h2>
+        <p class="section-subtitle">Replace Flutter's placeholder assets with your actual app icon and splash screen.</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-left"><div class="step-circle">01</div></div>
+            <div class="step-body">
+              <div class="step-title">Review Apple's icon guidelines</div>
+              <p>Read the <strong>iOS App Icon guidelines</strong> before designing. Apple now requires three variants: <strong>light</strong>, <strong>dark</strong>, and <strong>tinted</strong> icons.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">02</div></div>
+            <div class="step-body">
+              <div class="step-title">Replace the app icon</div>
+              <p>In Xcode's project navigator, select <code>Assets.xcassets</code> inside the <strong>Runner</strong> folder. Drag your icon assets into the AppIcon image set replacing the placeholders.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">03</div></div>
+            <div class="step-body">
+              <div class="step-title">Replace the launch image</div>
+              <p>In the same <code>Assets.xcassets</code>, replace the placeholder launch image. Then verify it with a hot restart (not hot reload).</p>
+              <div class="callout tip">
+                <span class="callout-icon">💡</span>
+                <span>Use <strong>hot restart</strong> (<kbd style="background:var(--bg4);border:1px solid var(--border);border-radius:4px;padding:1px 6px;font-size:11px;">Shift + R</kbd> in terminal) — hot reload won't show launch screen changes.</span>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">04</div></div>
+            <div class="step-body">
+              <div class="step-title">Verify with flutter run</div>
+              <p>Run <code>flutter run</code> on a device or simulator to confirm both assets look correct before building for release.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Section 5 -->
+      <section class="section" id="s5">
+        <div class="section-tag"><div class="section-tag-line"></div> Phase 05</div>
+        <h2>Version & build numbers</h2>
+        <p class="section-subtitle">Every App Store upload must have a unique build number. Understand the difference between version name and build number.</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-left"><div class="step-circle">01</div></div>
+            <div class="step-body">
+              <div class="step-title">Update pubspec.yaml</div>
+              <p>The version string uses the format <code>major.minor.patch+buildNumber</code>:</p>
+              <div class="code-wrap">
+                <div class="code-block"><span class="comment"># pubspec.yaml</span>
+version: <span class="str">1.0.0</span><span class="flag">+1</span>
+<span class="comment">#        ↑ version name    ↑ build number</span></div>
+                <button class="copy-btn" onclick="copyCode(this, 'version: 1.0.0+1')">Copy</button>
+              </div>
+
+              <table class="settings-table" style="margin-top:1rem;">
+                <thead>
+                  <tr><th>Field</th><th>iOS Key</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Version name (1.0.0)</td><td><code>CFBundleShortVersionString</code></td><td>Shown to users on the App Store</td></tr>
+                  <tr><td>Build number (+1)</td><td><code>CFBundleVersion</code></td><td>Must be unique for every upload</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">02</div></div>
+            <div class="step-body">
+              <div class="step-title">Override via CLI (optional)</div>
+              <p>You can skip editing pubspec.yaml and pass values directly to the build command:</p>
+              <div class="code-wrap">
+                <div class="code-block">flutter build ipa <span class="flag">--build-name</span>=1.0.0 <span class="flag">--build-number</span>=2</div>
+                <button class="copy-btn" onclick="copyCode(this, 'flutter build ipa --build-name=1.0.0 --build-number=2')">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Section 6 -->
+      <section class="section" id="s6">
+        <div class="section-tag"><div class="section-tag-line"></div> Phase 06</div>
+        <h2>Build the bundle & upload</h2>
+        <p class="section-subtitle">Compile a release build and submit it to App Store Connect. Choose your preferred upload method.</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-left"><div class="step-circle">01</div></div>
+            <div class="step-body">
+              <div class="step-title">Build the release IPA</div>
+              <p>Run <code>flutter build ipa</code> to generate both an <code>.xcarchive</code> and a distributable <code>.ipa</code>:</p>
+              <div class="code-wrap">
+                <div class="code-block">flutter build ipa <span class="flag">--obfuscate</span> <span class="flag">--split-debug-info</span>=build/debug-info</div>
+                <button class="copy-btn" onclick="copyCode(this, 'flutter build ipa --obfuscate --split-debug-info=build/debug-info')">Copy</button>
+              </div>
+              <div class="callout tip">
+                <span class="callout-icon">🔒</span>
+                <span>The <code>--obfuscate</code> and <code>--split-debug-info</code> flags make your Dart code harder to reverse engineer. Recommended for all production builds.</span>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">02</div></div>
+            <div class="step-body">
+              <div class="step-title">Upload to App Store Connect</div>
+              <p>Choose any of these four methods to upload the <code>build/ios/ipa/*.ipa</code> file:</p>
+              <div class="options-grid">
+                <div class="option-card">
+                  <div class="option-card-header">
+                    <div class="option-icon">🚀</div>
+                    Transporter App
+                  </div>
+                  <div class="option-desc">Install Apple's Transporter app from the Mac App Store and drag-drop your <code>.ipa</code> file. Easiest GUI method.</div>
+                </div>
+                <div class="option-card">
+                  <div class="option-card-header">
+                    <div class="option-icon">⚡</div>
+                    Command Line
+                  </div>
+                  <div class="option-desc">
+                    <div class="code-block" style="font-size:11.5px;padding:8px 10px;">xcrun altool --upload-app \
+  --type ios \
+  -f build/ios/ipa/*.ipa \
+  --apiKey YOUR_KEY \
+  --apiIssuer YOUR_ISSUER</div>
+                  </div>
+                </div>
+                <div class="option-card">
+                  <div class="option-card-header">
+                    <div class="option-icon">🔧</div>
+                    Xcode Organizer
+                  </div>
+                  <div class="option-desc">Open <code>.xcarchive</code> in Xcode → click <strong>Validate App</strong> → then <strong>Distribute App</strong>. Best for debugging validation issues.</div>
+                </div>
+                <div class="option-card">
+                  <div class="option-card-header">
+                    <div class="option-icon">🛠</div>
+                    Codemagic CLI
+                  </div>
+                  <div class="option-desc">Use <code>app-store-connect publish</code> for automated pipelines with full control over certificates in an isolated keychain.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">03</div></div>
+            <div class="step-body">
+              <div class="step-title">Monitor build validation</div>
+              <p>Check the <strong>Activities tab</strong> on your App Store Connect app page. Apple will email you within ~30 minutes confirming your build is validated and ready for TestFlight.</p>
+              <div class="callout info">
+                <span class="callout-icon">📧</span>
+                <span>The validation email typically arrives in <strong>15–30 minutes</strong>. If you don't receive it, check the Activities tab for any processing errors.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Section 7 -->
+      <section class="section" id="s7">
+        <div class="section-tag"><div class="section-tag-line"></div> Phase 07 · Optional</div>
+        <h2>Release on TestFlight</h2>
+        <p class="section-subtitle">Test with real users before going live. TestFlight supports both internal team members and external beta testers.</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-left"><div class="step-circle">01</div></div>
+            <div class="step-body">
+              <div class="step-title">Go to the TestFlight tab</div>
+              <p>On your app's App Store Connect page, click the <strong>TestFlight</strong> tab at the top.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">02</div></div>
+            <div class="step-body">
+              <div class="step-title">Select Internal Testing</div>
+              <p>Choose <strong>Internal Testing</strong> from the sidebar. Select the validated build you want to push to testers, then click <strong>Save</strong>.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">03</div></div>
+            <div class="step-body">
+              <div class="step-title">Add testers</div>
+              <p>Enter tester email addresses directly, or manage your internal team under <strong>Users and Roles</strong> in App Store Connect (accessible from the top dropdown menu).</p>
+              <div class="callout tip">
+                <span class="callout-icon">👥</span>
+                <span>Internal testers get builds immediately. <strong>External testers</strong> require a brief Apple review (usually same day) — set up an External Group when you're ready to scale beta testing.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Section 8 -->
+      <section class="section" id="s8">
+        <div class="section-tag"><div class="section-tag-line"></div> Phase 08</div>
+        <h2>Submit for App Store review</h2>
+        <p class="section-subtitle">The final stretch — complete your listing metadata and submit to Apple for review.</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-left"><div class="step-circle">01</div></div>
+            <div class="step-body">
+              <div class="step-title">Complete pricing & availability</div>
+              <p>Select <strong>Pricing and Availability</strong> from the sidebar. Set your price tier, availability regions, and any pre-order settings.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">02</div></div>
+            <div class="step-body">
+              <div class="step-title">Fill in submission details</div>
+              <p>Select the app status from the sidebar — for a first release it will show <strong>1.0 Prepare for Submission</strong>. Complete all required fields including screenshots, description, keywords, and privacy policy URL.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">03</div></div>
+            <div class="step-body">
+              <div class="step-title">Set release timing</div>
+              <p>In the <strong>Version Release</strong> section, choose whether to release automatically after approval, on a specific date, or manually.</p>
+              <div class="callout warn">
+                <span class="callout-icon">⚠️</span>
+                <span>Double-check your <strong>Version Release</strong> setting before submitting. If set to automatic, your app goes live the moment Apple approves it.</span>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-left"><div class="step-circle">04</div></div>
+            <div class="step-body">
+              <div class="step-title">Submit for Review</div>
+              <p>Click <strong>Submit for Review</strong>. Apple will notify you by email when their review is complete — typically within 24–48 hours for standard reviews.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Final card -->
+        <div class="final-section">
+          <h3>Congratulations — you shipped it.</h3>
+          <p>Once Apple approves your submission, your app goes live according to the release timing you configured. You can return at any time to submit new builds or update your store listing.</p>
+          <div class="final-tags">
+            <span class="final-tag green">✓ Build validated</span>
+            <span class="final-tag green">✓ Review submitted</span>
+            <span class="final-tag blue">→ App live on the Store</span>
+          </div>
+        </div>
+
+      </section>
+
+    </div><!-- /content -->
+  </main>
+</div>
+
+<script>
+  // Reading progress
+  const fill = document.getElementById('progressFill');
+  const pct = document.getElementById('progressPct');
+  window.addEventListener('scroll', () => {
+    const doc = document.documentElement;
+    const scrolled = doc.scrollTop;
+    const total = doc.scrollHeight - doc.clientHeight;
+    const p = Math.round((scrolled / total) * 100);
+    fill.style.width = p + '%';
+    pct.textContent = p + '%';
+  });
+
+  // Intersection observer for section animations
+  const sections = document.querySelectorAll('.section');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.08 });
+  sections.forEach(s => io.observe(s));
+
+  // Active nav highlighting
+  const navItems = document.querySelectorAll('.nav-item[href^="#"]');
+  const sectionEls = [...sections];
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sectionEls.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 180) current = '#' + s.id;
+    });
+    navItems.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === current);
+    });
+  });
+
+  // Copy buttons
+  function copyCode(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+</script>
+
+</body>
+</html>
